@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Hari Televisi Nasional — Dari Layar Tabung ke Era Digital</title>
+<meta name="description" content="Perjalanan televisi Indonesia dari TVRI 1962 hingga era digital dan OTT, dalam sebuah situs interaktif bernuansa televisi tabung klasik.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   HARI TELEVISI NASIONAL — RETRO CRT THEME
+   Palet: hitam, krem, cokelat tua, merah tua, kuning hangat, hijau CRT
+   ========================================================= */
+
+:root{
+  --ink:            #14100c;
+  --ink-soft:       #221b14;
+  --cream:          #efe3c8;
+  --cream-dim:      #d9c9a4;
+  --brown:          #3a2418;
+  --brown-deep:     #241610;
+  --maroon:         #7a2020;
+  --maroon-bright:  #a83232;
+  --amber:          #e8a838;
+  --amber-soft:     #f0c876;
+  --crt-green:      #6fae5c;
+  --crt-green-glow: #8fd67a;
+
+  --font-display: 'VT323', monospace;
+  --font-body:    'Space Grotesk', sans-serif;
+
+  --radius-tv: 38px;
+  --ease-tv: cubic-bezier(.22,.9,.35,1);
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+
+body{
+  margin:0;
+  background:var(--ink);
+  color:var(--cream);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  position:relative;
+}
+
+img,svg{ max-width:100%; display:block; }
+button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+ul{ margin:0; padding:0; list-style:none; }
+a{ color:inherit; text-decoration:none; }
+
+::selection{ background:var(--amber); color:var(--ink); }
+
+/* =================== TEKSTUR GLOBAL =================== */
+.crt-overlay{
+  position:fixed; inset:0; z-index:60; pointer-events:none;
+}
+.scanlines{
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(
+    to bottom, rgba(0,0,0,0.14) 0px, rgba(0,0,0,0.14) 1px,
+    transparent 2px, transparent 3px
+  );
+  mix-blend-mode:multiply;
+  opacity:.35;
+}
+.vignette{
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.55) 100%);
+}
+.grain{
+  position:absolute; inset:-50%;
+  width:200%; height:200%;
+  opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain-shift 1.1s steps(3) infinite;
+}
+@keyframes grain-shift{
+  0%{ transform:translate(0,0); }
+  50%{ transform:translate(-3%,2%); }
+  100%{ transform:translate(2%,-2%); }
+}
+
+/* =================== NAVIGASI =================== */
+.channel-nav{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 6vw;
+  background:linear-gradient(to bottom, rgba(20,16,12,.92), rgba(20,16,12,0));
+  opacity:0; transform:translateY(-12px);
+  transition:opacity .5s var(--ease-tv), transform .5s var(--ease-tv);
+}
+.channel-nav.is-visible{ opacity:1; transform:translateY(0); }
+
+.channel-nav__brand{
+  font-family:var(--font-display);
+  font-size:1.4rem;
+  letter-spacing:.08em;
+  color:var(--amber-soft);
+  display:flex; align-items:center; gap:8px;
+}
+.channel-nav__dot{
+  width:9px; height:9px; border-radius:50%;
+  background:var(--maroon-bright);
+  box-shadow:0 0 8px var(--maroon-bright);
+  animation:pulse-dot 1.8s ease-in-out infinite;
+}
+@keyframes pulse-dot{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+.channel-nav__list{ display:flex; gap:28px; }
+.channel-nav__list a{
+  font-family:var(--font-display);
+  font-size:1.15rem;
+  letter-spacing:.06em;
+  color:var(--cream-dim);
+  padding:4px 2px;
+  border-bottom:2px solid transparent;
+  transition:color .2s, border-color .2s;
+}
+.channel-nav__list a:hover{ color:var(--amber); border-color:var(--amber); }
+
+.channel-nav__burger{
+  display:none; flex-direction:column; gap:5px; z-index:51;
+  width:32px;
+}
+.channel-nav__burger span{
+  display:block; height:2px; background:var(--cream);
+  transition:transform .25s, opacity .25s;
+}
+.channel-nav__burger[aria-expanded="true"] span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+.channel-nav__burger[aria-expanded="true"] span:nth-child(2){ opacity:0; }
+.channel-nav__burger[aria-expanded="true"] span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+/* =================== PAGE UMUM =================== */
+.page{ position:relative; width:100%; min-height:100dvh; }
+.page-panel{ padding:min(14vh,120px) 6vw 100px; }
+.page-inner{ max-width:1200px; margin:0 auto; }
+.page-inner--center{ text-align:center; }
+
+.eyebrow{
+  font-family:var(--font-display);
+  font-size:1.1rem;
+  letter-spacing:.25em;
+  color:var(--maroon-bright);
+}
+.page-title{
+  font-family:var(--font-display);
+  font-size:clamp(2.6rem, 7vw, 5rem);
+  line-height:.98;
+  letter-spacing:.01em;
+  color:var(--cream);
+  margin:.3em 0 .5em;
+  text-shadow:0 0 24px rgba(232,168,56,.15);
+}
+.page-sub{ color:var(--cream-dim); max-width:60ch; font-size:1.05rem; }
+.section-label{
+  font-family:var(--font-display);
+  font-size:1.2rem; letter-spacing:.18em;
+  color:var(--amber-soft); margin:3rem 0 1.2rem;
+}
+
+/* scroll reveal */
+.reveal{ opacity:0; transform:translateY(28px); transition:opacity .7s var(--ease-tv), transform .7s var(--ease-tv); }
+.reveal.is-in{ opacity:1; transform:translateY(0); }
+
+/* =================== PAGE 1 — TV TABUNG =================== */
+.page-opener{
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:34px; padding:110px 5vw 70px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(122,32,32,.18), transparent 55%),
+    linear-gradient(180deg, var(--brown-deep) 0%, var(--ink) 70%);
+  overflow:hidden;
+}
+.opener-static-bg{
+  position:absolute; inset:0; z-index:0; opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain-shift .9s steps(4) infinite;
+}
+
+.tv-set{ position:relative; width:min(560px,88vw); z-index:1; }
+.tv-set__shadow{
+  position:absolute; left:8%; right:8%; bottom:-18px; height:34px;
+  background:radial-gradient(ellipse, rgba(0,0,0,.55), transparent 70%);
+  filter:blur(3px);
+}
+.tv-set__body{
+  position:relative;
+  background:linear-gradient(155deg, #4a3122 0%, var(--brown) 55%, #2c1c12 100%);
+  border-radius:34px 34px 22px 22px;
+  padding:26px 26px 20px;
+  box-shadow:
+    0 24px 60px rgba(0,0,0,.55),
+    inset 0 2px 0 rgba(255,255,255,.06),
+    inset 0 -12px 26px rgba(0,0,0,.4);
+}
+.tv-set__vents{
+  position:absolute; top:14px; right:18px; width:46px; height:60px;
+  background:repeating-linear-gradient(to bottom, #1a110c 0 3px, transparent 3px 7px);
+  opacity:.7; border-radius:3px;
+}
+.tv-set__brandplate{
+  position:absolute; top:16px; left:26px;
+  font-family:var(--font-display); font-size:.85rem; letter-spacing:.2em;
+  color:var(--amber-soft); opacity:.7;
+}
+
+.tv-set__bezel{
+  background:linear-gradient(160deg,#1c130d,#0c0805 70%);
+  border-radius:var(--radius-tv);
+  padding:22px 22px 34px;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.5), inset 0 10px 30px rgba(0,0,0,.6);
+}
+
+.tv-screen{ position:relative; border-radius:26px; overflow:hidden; }
+.tv-screen__curve{
+  position:relative;
+  aspect-ratio:4/3.1;
+  border-radius:50%/22%;
+  background:radial-gradient(ellipse at 35% 25%, #0e2b16 0%, #071c0d 55%, #030a05 100%);
+  overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(0,0,0,.85), inset 0 0 12px rgba(0,0,0,1);
+  transition:filter .25s var(--ease-tv), transform .25s var(--ease-tv);
+}
+
+.tv-screen__static{
+  position:absolute; inset:0; opacity:0; z-index:4;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain-shift .3s steps(2) infinite;
+  transition:opacity .12s linear;
+}
+.tv-screen__scanline{
+  position:absolute; inset:0; z-index:5; pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.35) 0 1px, transparent 2px 4px);
+  opacity:.5;
+}
+.tv-screen__flicker{
+  position:absolute; inset:0; z-index:6; background:#eaffe0; opacity:0; pointer-events:none;
+}
+.tv-screen__reflection{
+  position:absolute; inset:0; z-index:7; pointer-events:none;
+  background:linear-gradient(115deg, rgba(255,255,255,.10) 0%, transparent 26%, transparent 74%, rgba(255,255,255,.05) 100%);
+}
+
+.tv-screen__content{
+  position:relative; z-index:3;
+  height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; gap:6px; padding:8% 10%;
+  opacity:0; transition:opacity .5s var(--ease-tv);
+  filter:drop-shadow(0 0 6px rgba(143,214,122,.55));
+}
+.tv-screen.is-on .tv-screen__content{ opacity:1; }
+.tv-screen__eyebrow{
+  font-family:var(--font-display); color:var(--crt-green-glow);
+  letter-spacing:.3em; font-size:.85rem; margin:0;
+}
+.tv-screen__title{
+  font-family:var(--font-display); color:var(--crt-green-glow);
+  font-size:clamp(1.6rem,6vw,2.7rem); line-height:.95; letter-spacing:.03em; margin:.2em 0;
+}
+.tv-screen__date{
+  font-family:var(--font-display); color:var(--amber-soft);
+  font-size:clamp(1.4rem,4vw,2rem); margin:0; letter-spacing:.08em;
+}
+.tv-screen__tagline{
+  font-size:.8rem; color:var(--cream-dim); letter-spacing:.04em; margin:.2em 0 0;
+}
+
+.tv-screen__poweroff{
+  position:absolute; inset:0; z-index:8;
+  display:flex; align-items:center; justify-content:center;
+  background:#020402;
+  transition:opacity .2s;
+}
+.tv-screen__dotline{
+  width:6px; height:6px; border-radius:50%; background:#dfe;
+  box-shadow:0 0 10px #dfe;
+  animation:dot-fade 2.4s ease-in-out infinite;
+}
+@keyframes dot-fade{ 0%,100%{opacity:.15;} 50%{opacity:.9;} }
+.tv-screen.is-on .tv-screen__poweroff{ opacity:0; pointer-events:none; }
+
+/* efek transisi nyala/mati */
+.tv-screen.is-powering-off .tv-screen__curve{ animation:tv-shutoff .35s var(--ease-tv) forwards; }
+.tv-screen.is-powering-on .tv-screen__curve{ animation:tv-poweron .5s var(--ease-tv) forwards; }
+@keyframes tv-shutoff{
+  0%{ filter:brightness(1); transform:scaleY(1); }
+  60%{ filter:brightness(3); transform:scaleY(.03); }
+  100%{ filter:brightness(0); transform:scaleY(.02); }
+}
+@keyframes tv-poweron{
+  0%{ filter:brightness(0); transform:scaleY(.02); }
+  40%{ filter:brightness(3.5); transform:scaleY(.06); }
+  70%{ transform:scaleY(1.02); }
+  100%{ filter:brightness(1); transform:scaleY(1); }
+}
+
+.tv-set__speaker{
+  margin-top:14px; height:26px; border-radius:6px;
+  background:linear-gradient(180deg,#1a120c,#0c0805);
+}
+.tv-set__speaker-holes{
+  height:100%; margin:0 30%;
+  background-image:radial-gradient(circle, #000 1.4px, transparent 1.6px);
+  background-size:8px 8px;
+  opacity:.7;
+}
+
+.tv-set__panel{
+  display:flex; align-items:center; justify-content:space-between;
+  gap:14px; margin-top:18px; padding:0 4px;
+}
+.tv-knob{
+  width:46px; height:46px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #6b4a30, #241610 75%);
+  box-shadow:0 3px 0 rgba(0,0,0,.5), inset 0 2px 3px rgba(255,255,255,.15);
+  position:relative; flex-shrink:0;
+  transition:transform .15s;
+}
+.tv-knob:active{ transform:translateY(2px); }
+.tv-knob--power{ background:radial-gradient(circle at 35% 30%, var(--maroon-bright), var(--maroon) 75%); }
+.tv-knob__ring{ position:absolute; inset:6px; border-radius:50%; border:2px solid rgba(0,0,0,.35); }
+.tv-knob__led{
+  position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+  width:7px; height:7px; border-radius:50%; background:#5a2020;
+  box-shadow:0 0 4px rgba(0,0,0,.5);
+  transition:background .3s, box-shadow .3s;
+}
+.tv-knob__led.is-lit{ background:var(--crt-green-glow); box-shadow:0 0 10px var(--crt-green-glow); }
+
+.tv-knob-group{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.tv-knob--dial{ transition:transform .2s var(--ease-tv); }
+.tv-knob__notch{ position:absolute; top:5px; left:50%; width:2px; height:12px; background:var(--cream-dim); transform:translateX(-50%); border-radius:2px; }
+.tv-knob-group__label{ font-family:var(--font-display); font-size:.85rem; letter-spacing:.1em; color:var(--cream-dim); }
+
+.tv-set__legs{ display:flex; justify-content:space-between; padding:0 18%; margin-top:-4px; }
+.tv-set__legs span{
+  width:14px; height:20px; background:linear-gradient(180deg,#3a2418,#1a1008);
+  clip-path:polygon(20% 0,80% 0,100% 100%,0 100%);
+}
+
+.cta-power{
+  font-family:var(--font-display); font-size:1.3rem; letter-spacing:.12em;
+  color:var(--ink); background:var(--amber);
+  padding:14px 34px; border-radius:6px; z-index:1;
+  box-shadow:0 6px 0 #a97a1e, 0 10px 24px rgba(0,0,0,.4);
+  display:flex; align-items:center; gap:10px;
+  transition:transform .12s, box-shadow .12s;
+}
+.cta-power:hover{ transform:translateY(-2px); }
+.cta-power:active{ transform:translateY(4px); box-shadow:0 2px 0 #a97a1e, 0 4px 10px rgba(0,0,0,.4); }
+.cta-power__icon{ font-size:1.1rem; }
+.cta-power.is-hidden{ opacity:0; pointer-events:none; transform:translateY(10px); transition:opacity .3s, transform .3s; }
+
+.opener-hint{
+  font-size:.85rem; color:var(--cream-dim); letter-spacing:.08em; z-index:1;
+  opacity:.75;
+}
+
+/* =================== PAGE 2 — TENTANG =================== */
+.page-tentang{
+  background:linear-gradient(180deg, var(--ink) 0%, var(--brown-deep) 100%);
+}
+.broadcast-panel{
+  position:relative; overflow:hidden;
+  background:linear-gradient(160deg, #12280f 0%, #0a1c0a 100%);
+  border:1px solid rgba(143,214,122,.25);
+  border-radius:18px; padding:36px 40px; margin:1.6rem 0 1rem;
+  box-shadow:inset 0 0 40px rgba(0,0,0,.5);
+}
+.broadcast-panel__glow{
+  position:absolute; inset:0;
+  background:repeating-linear-gradient(to bottom, rgba(111,174,92,.06) 0 1px, transparent 2px 4px);
+  pointer-events:none;
+}
+.broadcast-panel__lead{
+  position:relative; font-size:clamp(1.05rem,2vw,1.3rem); line-height:1.6;
+  color:var(--crt-green-glow); max-width:70ch; margin:0;
+}
+.broadcast-panel__lead b{ color:var(--amber-soft); }
+
+.pillar-grid{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+}
+.pillar-card{
+  background:var(--brown); border-radius:14px; padding:24px 20px;
+  border-left:3px solid var(--maroon-bright);
+  transition:transform .25s var(--ease-tv), border-color .25s;
+}
+.pillar-card:hover{ transform:translateY(-6px); border-color:var(--amber); }
+.pillar-card__num{ font-family:var(--font-display); font-size:1.6rem; color:var(--amber-soft); }
+.pillar-card h3{ font-size:1.05rem; margin:.5em 0 .3em; }
+.pillar-card p{ font-size:.9rem; color:var(--cream-dim); margin:0; line-height:1.5; }
+
+/* =================== PAGE 3 — LINIMASA =================== */
+.page-timeline{ padding:min(14vh,120px) 6vw 100px; background:var(--brown-deep); }
+
+.timeline{
+  position:relative; display:flex; justify-content:space-between;
+  margin-top:4rem; padding:0 4px;
+}
+.timeline__track{
+  position:absolute; top:9px; left:0; right:0; height:3px;
+  background:linear-gradient(to right, var(--maroon-bright), var(--amber));
+  opacity:.5;
+}
+.timeline__point{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:14px;
+  flex:1;
+}
+.timeline__dot{
+  width:20px; height:20px; border-radius:50%;
+  background:var(--ink); border:3px solid var(--amber-soft);
+  transition:transform .2s var(--ease-tv), background .2s, box-shadow .2s;
+}
+.timeline__dot--major{ border-color:var(--maroon-bright); box-shadow:0 0 0 4px rgba(168,50,50,.25); }
+.timeline__point:hover .timeline__dot, .timeline__point:focus-visible .timeline__dot{
+  background:var(--amber); transform:scale(1.25);
+  box-shadow:0 0 14px var(--amber);
+}
+.timeline__year{
+  font-family:var(--font-display); font-size:1rem; letter-spacing:.05em;
+  color:var(--cream-dim); text-align:center; line-height:1.2;
+}
+
+.broadcast-modal{
+  position:fixed; inset:0; z-index:70;
+  display:flex; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity .25s;
+  padding:20px;
+}
+.broadcast-modal.is-open{ opacity:1; pointer-events:auto; }
+.broadcast-modal__backdrop{ position:absolute; inset:0; background:rgba(5,3,2,.82); backdrop-filter:blur(2px); }
+.broadcast-modal__tv{
+  position:relative; max-width:560px; width:100%;
+  background:radial-gradient(ellipse at 30% 20%, #0e2b16, #05100a 80%);
+  border:6px solid var(--brown); border-radius:22px;
+  padding:40px 36px; box-shadow:0 30px 70px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.7);
+  transform:scale(.92); transition:transform .3s var(--ease-tv);
+}
+.broadcast-modal.is-open .broadcast-modal__tv{ transform:scale(1); }
+.broadcast-modal__scanline{
+  position:absolute; inset:0; border-radius:16px; pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,.3) 0 1px, transparent 2px 4px);
+}
+.broadcast-modal__close{
+  position:absolute; top:14px; right:18px; font-size:1.2rem; color:var(--cream-dim);
+}
+.broadcast-modal__eyebrow{ font-family:var(--font-display); color:var(--maroon-bright); letter-spacing:.2em; margin:0 0 .3em; }
+.broadcast-modal__title{ font-family:var(--font-display); color:var(--crt-green-glow); font-size:1.8rem; margin:0 0 .5em; }
+.broadcast-modal__body{ color:var(--cream); line-height:1.6; margin:0; font-size:1rem; }
+
+/* =================== PAGE 4 — DIGITAL =================== */
+.page-digital{ background:linear-gradient(180deg, var(--brown-deep), var(--ink)); }
+
+.signal-strip{
+  display:flex; gap:10px; margin:1.6rem 0 2.4rem; flex-wrap:wrap;
+}
+.signal-strip__state{
+  font-family:var(--font-display); letter-spacing:.15em; font-size:1rem;
+  padding:8px 18px; border-radius:4px; color:var(--cream-dim);
+  border:1px solid rgba(239,227,200,.2);
+  opacity:.4; transition:opacity .4s, color .4s, border-color .4s, background .4s;
+}
+.signal-strip__state.is-active{
+  opacity:1; color:var(--ink); background:var(--crt-green-glow); border-color:var(--crt-green-glow);
+}
+
+.compare-grid{
+  display:grid; grid-template-columns:1fr auto 1fr; gap:20px; align-items:center;
+  margin-bottom:2.4rem;
+}
+.compare-card{ background:var(--brown); border-radius:16px; padding:28px; }
+.compare-card--analog{ border-top:4px solid var(--cream-dim); }
+.compare-card--digital{ border-top:4px solid var(--crt-green-glow); }
+.compare-card h3{ font-family:var(--font-display); font-size:1.5rem; letter-spacing:.1em; margin:0 0 .8em; }
+.compare-card ul{ display:flex; flex-direction:column; gap:.6em; }
+.compare-card li{ font-size:.92rem; color:var(--cream-dim); line-height:1.5; padding-left:1.1em; position:relative; }
+.compare-card li::before{ content:"—"; position:absolute; left:0; color:var(--amber-soft); }
+.compare-vs{ font-family:var(--font-display); font-size:1.6rem; color:var(--maroon-bright); }
+
+.fact-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+.fact-card{ background:var(--ink-soft); border-radius:14px; padding:24px; border-left:3px solid var(--amber); }
+.fact-card__tag{ font-family:var(--font-display); letter-spacing:.12em; color:var(--amber-soft); font-size:.95rem; }
+.fact-card p{ margin:.6em 0 0; font-size:.9rem; color:var(--cream-dim); line-height:1.55; }
+
+/* =================== PAGE 5 — OTT =================== */
+.page-ott{ background:var(--ink); }
+
+.ott-face{
+  display:flex; align-items:center; justify-content:center; gap:28px;
+  margin:1.6rem 0 3rem; flex-wrap:wrap; text-align:center;
+}
+.ott-face__tv{
+  width:96px; height:76px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:var(--brown); font-family:var(--font-display); font-size:1.4rem; color:var(--crt-green-glow);
+  border:3px solid var(--brown-deep);
+}
+.ott-face__vs{ font-family:var(--font-display); font-size:1.4rem; color:var(--maroon-bright); }
+.ott-face__devices{ display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.ott-face__devices span{
+  font-size:.85rem; padding:8px 14px; border-radius:20px;
+  background:var(--ink-soft); border:1px solid rgba(239,227,200,.15); color:var(--cream-dim);
+}
+
+.challenge-list{ display:grid; grid-template-columns:repeat(2,1fr); gap:18px; }
+.challenge-card{ background:var(--brown); border-radius:16px; padding:28px; position:relative; overflow:hidden; }
+.challenge-card__num{
+  font-family:var(--font-display); font-size:2.6rem; color:rgba(232,168,56,.3);
+  position:absolute; top:10px; right:18px;
+}
+.challenge-card h3{ font-family:var(--font-display); letter-spacing:.1em; font-size:1.2rem; color:var(--amber-soft); margin:0 0 .5em; position:relative; }
+.challenge-card p{ font-size:.92rem; color:var(--cream-dim); line-height:1.55; margin:0; position:relative; }
+
+/* =================== PAGE 6 — REFLEKSI =================== */
+.page-reflect{
+  display:flex; align-items:center; justify-content:center;
+  padding:min(14vh,120px) 6vw 100px;
+  background:radial-gradient(ellipse at 50% 40%, rgba(122,32,32,.14), transparent 60%), var(--brown-deep);
+}
+.reflect-row{
+  display:flex; align-items:center; justify-content:center; gap:40px; margin:2.4rem 0 3rem; flex-wrap:wrap;
+}
+.reflect-tv{
+  width:150px; height:120px; border-radius:16px; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0;
+}
+.reflect-tv--crt{ background:radial-gradient(circle at 35% 30%, #0e2b16, #05100a); border:6px solid var(--brown); border-radius:50%/40%; }
+.reflect-tv--smart{ background:linear-gradient(160deg,#101820,#050a0d); border:4px solid #1c2732; border-radius:10px; }
+.reflect-tv__screen{
+  font-family:var(--font-display); text-align:center; line-height:1.1; font-size:1.1rem;
+  color:var(--crt-green-glow);
+}
+.reflect-tv--smart .reflect-tv__screen{ color:#7fd0ff; }
+.reflect-quote{
+  max-width:44ch; font-size:clamp(1.05rem,2.2vw,1.35rem); line-height:1.6; color:var(--cream);
+  font-style:italic;
+}
+
+.cta-restart{
+  font-family:var(--font-display); font-size:1.2rem; letter-spacing:.1em;
+  color:var(--amber-soft); border:2px solid var(--amber-soft);
+  padding:12px 30px; border-radius:6px;
+  transition:background .2s, color .2s;
+}
+.cta-restart:hover{ background:var(--amber-soft); color:var(--ink); }
+
+/* =================== BACK TO TOP =================== */
+.back-to-top{
+  position:fixed; right:22px; bottom:22px; z-index:55;
+  width:46px; height:46px; border-radius:50%;
+  background:var(--maroon); color:var(--cream);
+  font-size:1.2rem; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
+  opacity:0; pointer-events:none; transform:translateY(10px);
+  transition:opacity .25s, transform .25s;
+}
+.back-to-top.is-visible{ opacity:1; pointer-events:auto; transform:translateY(0); }
+.back-to-top:hover{ background:var(--maroon-bright); }
+
+/* =================== GLITCH UTILITY =================== */
+.is-glitching{ animation:glitch-shift .18s steps(2) 2; }
+@keyframes glitch-shift{
+  0%{ transform:translate(0,0); filter:hue-rotate(0deg); }
+  25%{ transform:translate(-2px,1px); filter:hue-rotate(30deg); }
+  50%{ transform:translate(2px,-1px); filter:hue-rotate(-20deg); }
+  75%{ transform:translate(-1px,-1px); }
+  100%{ transform:translate(0,0); filter:hue-rotate(0deg); }
+}
+
+/* =================== RESPONSIVE =================== */
+@media (max-width:900px){
+  .pillar-grid{ grid-template-columns:repeat(2,1fr); }
+  .fact-row{ grid-template-columns:1fr; }
+  .challenge-list{ grid-template-columns:1fr; }
+  .compare-grid{ grid-template-columns:1fr; }
+  .compare-vs{ justify-self:center; }
+}
+
+@media (max-width:760px){
+  .channel-nav__list{
+    position:fixed; top:0; right:0; height:100dvh; width:min(78vw,320px);
+    background:var(--ink-soft); flex-direction:column; padding:100px 30px;
+    gap:22px; transform:translateX(100%); transition:transform .3s var(--ease-tv);
+  }
+  .channel-nav__list.is-open{ transform:translateX(0); }
+  .channel-nav__burger{ display:flex; }
+
+  .timeline{ flex-direction:column; align-items:flex-start; gap:26px; margin-left:10px; }
+  .timeline__track{ top:0; bottom:0; left:9px; right:auto; width:3px; height:auto; background:linear-gradient(to bottom, var(--maroon-bright), var(--amber)); }
+  .timeline__point{ flex-direction:row; align-items:center; }
+  .timeline__year{ text-align:left; }
+
+  .tv-set__panel{ flex-wrap:wrap; justify-content:center; }
+}
+
+@media (max-width:520px){
+  .page-panel{ padding:100px 6vw 80px; }
+  .cta-power{ font-size:1.1rem; padding:12px 24px; }
+  .reflect-row{ flex-direction:column; }
+}
+
+/* Kurangi animasi untuk pengguna yang meminta */
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ============ TEKSTUR GLOBAL ============ -->
+<div class="crt-overlay" aria-hidden="true">
+  <div class="scanlines"></div>
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+
+<!-- ============ NAVIGASI ============ -->
+<nav class="channel-nav" id="channelNav" aria-hidden="true">
+  <div class="channel-nav__brand">
+    <span class="channel-nav__dot"></span> TV&nbsp;NASIONAL
+  </div>
+  <button class="channel-nav__burger" id="burgerBtn" aria-label="Buka menu channel" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="channel-nav__list" id="navList">
+    <li><a href="#page-tentang" data-ch="01">01 · TENTANG</a></li>
+    <li><a href="#page-linimasa" data-ch="02">02 · LINIMASA</a></li>
+    <li><a href="#page-digital" data-ch="03">03 · DIGITAL</a></li>
+    <li><a href="#page-ott" data-ch="04">04 · OTT</a></li>
+    <li><a href="#page-refleksi" data-ch="05">05 · REFLEKSI</a></li>
+  </ul>
+</nav>
+
+<!-- ============ PAGE 1 — PEMBUKA / TV TABUNG ============ -->
+<section class="page page-opener" id="page-opener">
+  <div class="opener-static-bg" aria-hidden="true"></div>
+
+  <div class="tv-set" id="tvSet">
+    <div class="tv-set__shadow"></div>
+    <div class="tv-set__body">
+      <div class="tv-set__vents" aria-hidden="true"></div>
+      <div class="tv-set__brandplate">24&nbsp;Agustus</div>
+
+      <div class="tv-set__bezel">
+        <div class="tv-screen" id="tvScreen">
+          <div class="tv-screen__curve">
+            <div class="tv-screen__static" id="tvStatic"></div>
+            <div class="tv-screen__scanline"></div>
+            <div class="tv-screen__flicker"></div>
+
+            <div class="tv-screen__content" id="tvContent">
+              <p class="tv-screen__eyebrow">— SIARAN KHUSUS -</p>
+              <h1 class="tv-screen__title">HARI<br>TELEVISI<br>NASIONAL</h1>
+              <p class="tv-screen__date" id="tvDate">24 AGUSTUS</p>
+              <p class="tv-screen__tagline">Dari Layar Tabung ke Era Digital</p>
+            </div>
+
+            <div class="tv-screen__poweroff" id="tvPowerOff">
+              <span class="tv-screen__dotline"></span>
+            </div>
+
+            <div class="tv-screen__reflection"></div>
+          </div>
+        </div>
+        <div class="tv-set__speaker" aria-hidden="true">
+          <div class="tv-set__speaker-holes"></div>
+        </div>
+      </div>
+
+      <div class="tv-set__panel">
+        <button class="tv-knob tv-knob--power" id="powerBtn" aria-label="Nyalakan televisi">
+          <span class="tv-knob__ring"></span>
+          <span class="tv-knob__led" id="powerLed"></span>
+        </button>
+
+        <div class="tv-knob-group">
+          <button class="tv-knob tv-knob--dial" id="channelKnob" aria-label="Putar channel" title="CHANNEL">
+            <span class="tv-knob__notch"></span>
+          </button>
+          <span class="tv-knob-group__label">CHANNEL <b id="channelValue">1</b></span>
+        </div>
+
+        <div class="tv-knob-group">
+          <button class="tv-knob tv-knob--dial" id="volumeKnob" aria-label="Putar volume" title="VOLUME">
+            <span class="tv-knob__notch"></span>
+          </button>
+          <span class="tv-knob-group__label">VOLUME <b id="volumeValue">5</b></span>
+        </div>
+      </div>
+
+      <div class="tv-set__legs" aria-hidden="true">
+        <span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <button class="cta-power" id="startBtn">
+    <span class="cta-power__icon">⏻</span> NYALAKAN TELEVISI
+  </button>
+
+  <p class="opener-hint">tekan tombol merah di TV untuk menyalakan</p>
+</section>
+
+<!-- ============ PAGE 2 — TENTANG ============ -->
+<section class="page page-panel" id="page-tentang">
+  <div class="page-inner">
+    <p class="eyebrow reveal">SIARAN 02 / 06</p>
+    <h2 class="page-title reveal">MENGENAL HARI<br>TELEVISI NASIONAL</h2>
+
+    <div class="broadcast-panel reveal">
+      <div class="broadcast-panel__glow" aria-hidden="true"></div>
+      <p class="broadcast-panel__lead">
+        Hari Televisi Nasional diperingati setiap tanggal <b>24 Agustus</b> di Indonesia.
+        Peringatan ini menjadi momentum untuk merefleksikan sejarah penyiaran Indonesia.
+      </p>
+    </div>
+
+    <p class="section-label reveal">TELEVISI SEBAGAI</p>
+    <div class="pillar-grid">
+      <div class="pillar-card reveal">
+        <span class="pillar-card__num">01</span>
+        <h3>Pilar Demokrasi</h3>
+        <p>Menjadi pilar penting demokrasi di Indonesia.</p>
+      </div>
+      <div class="pillar-card reveal">
+        <span class="pillar-card__num">02</span>
+        <h3>Media Edukasi</h3>
+        <p>Berperan sebagai media edukasi bangsa.</p>
+      </div>
+      <div class="pillar-card reveal">
+        <span class="pillar-card__num">03</span>
+        <h3>Perekat Sosial</h3>
+        <p>Menjadi perekat sosial bagi masyarakat.</p>
+      </div>
+      <div class="pillar-card reveal">
+        <span class="pillar-card__num">04</span>
+        <h3>Pelestari Budaya</h3>
+        <p>Sarana pelestarian budaya lokal Indonesia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 3 — LINIMASA SEJARAH ============ -->
+<section class="page page-timeline" id="page-linimasa">
+  <div class="page-inner">
+    <p class="eyebrow reveal">SIARAN 03 / 06</p>
+    <h2 class="page-title reveal">PERJALANAN TELEVISI<br>INDONESIA</h2>
+    <p class="page-sub reveal">Klik titik pada linimasa untuk membuka rekaman siaran.</p>
+
+    <div class="timeline" id="timeline">
+      <div class="timeline__track" aria-hidden="true"></div>
+
+      <button class="timeline__point reveal" data-index="0">
+        <span class="timeline__dot"></span>
+        <span class="timeline__year">17 AGT<br>1962</span>
+      </button>
+      <button class="timeline__point reveal" data-index="1">
+        <span class="timeline__dot timeline__dot--major"></span>
+        <span class="timeline__year">24 AGT<br>1962</span>
+      </button>
+      <button class="timeline__point reveal" data-index="2">
+        <span class="timeline__dot"></span>
+        <span class="timeline__year">1962–<br>1989</span>
+      </button>
+      <button class="timeline__point reveal" data-index="3">
+        <span class="timeline__dot"></span>
+        <span class="timeline__year">24 AGT<br>1989</span>
+      </button>
+      <button class="timeline__point reveal" data-index="4">
+        <span class="timeline__dot"></span>
+        <span class="timeline__year">ERA<br>1990-AN</span>
+      </button>
+      <button class="timeline__point reveal" data-index="5">
+        <span class="timeline__dot"></span>
+        <span class="timeline__year">2022–<br>SEKARANG</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal siaran -->
+  <div class="broadcast-modal" id="timelineModal" aria-hidden="true">
+    <div class="broadcast-modal__backdrop" id="modalBackdrop"></div>
+    <div class="broadcast-modal__tv">
+      <div class="broadcast-modal__scanline"></div>
+      <button class="broadcast-modal__close" id="modalClose" aria-label="Tutup">✕</button>
+      <p class="broadcast-modal__eyebrow" id="modalYear">-</p>
+      <h3 class="broadcast-modal__title" id="modalTitle">-</h3>
+      <p class="broadcast-modal__body" id="modalBody">-</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 4 — ERA DIGITAL ============ -->
+<section class="page page-panel page-digital" id="page-digital">
+  <div class="page-inner">
+    <p class="eyebrow reveal">SIARAN 04 / 06</p>
+    <h2 class="page-title reveal">DARI ANALOG<br>MENUJU DIGITAL</h2>
+
+    <div class="signal-strip reveal" id="signalStrip">
+      <span class="signal-strip__state" data-state="no-signal">NO SIGNAL</span>
+      <span class="signal-strip__state" data-state="analog">ANALOG</span>
+      <span class="signal-strip__state" data-state="digital">DIGITAL SIGNAL</span>
+    </div>
+
+    <div class="compare-grid reveal">
+      <div class="compare-card compare-card--analog">
+        <h3>ANALOG</h3>
+        <ul>
+          <li>Gambar dan suara kurang tajam</li>
+          <li>Boros pita frekuensi radio</li>
+          <li>Tidak mendukung fitur interaktif</li>
+        </ul>
+      </div>
+      <div class="compare-vs">VS</div>
+      <div class="compare-card compare-card--digital">
+        <h3>DIGITAL</h3>
+        <ul>
+          <li>Kualitas gambar lebih tajam, suara lebih jernih</li>
+          <li>Efisiensi frekuensi &mdash; digital dividend 700 MHz</li>
+          <li>Fitur interaktif seperti Early Warning System</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="fact-row">
+      <div class="fact-card reveal">
+        <span class="fact-card__tag">KUALITAS SIARAN</span>
+        <p>Siaran digital memberikan kualitas gambar yang lebih tajam dan suara yang lebih jernih dibandingkan siaran analog.</p>
+      </div>
+      <div class="fact-card reveal">
+        <span class="fact-card__tag">EFISIENSI FREKUENSI</span>
+        <p>Migrasi digital menghasilkan penghematan pita frekuensi radio 700 MHz atau digital dividend.</p>
+      </div>
+      <div class="fact-card reveal">
+        <span class="fact-card__tag">FITUR INTERAKTIF</span>
+        <p>Televisi digital dapat memiliki fitur modern seperti Early Warning System (EWS) untuk menyampaikan informasi kebencanaan langsung melalui layar televisi.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 5 — ERA OTT ============ -->
+<section class="page page-panel page-ott" id="page-ott">
+  <div class="page-inner">
+    <p class="eyebrow reveal">SIARAN 05 / 06</p>
+    <h2 class="page-title reveal">APAKAH TELEVISI<br>AKAN HILANG?</h2>
+
+    <div class="ott-face reveal">
+      <div class="ott-face__tv">TV</div>
+      <div class="ott-face__vs">VS</div>
+      <div class="ott-face__devices">
+        <span>YouTube</span><span>Netflix</span><span>TikTok</span><span>Streaming Lainnya</span>
+      </div>
+    </div>
+
+    <div class="challenge-list">
+      <div class="challenge-card reveal">
+        <span class="challenge-card__num">01</span>
+        <h3>KONVERGENSI MEDIA</h3>
+        <p>Program televisi perlu hadir secara multiplatform, baik melalui siaran televisi maupun platform online.</p>
+      </div>
+      <div class="challenge-card reveal">
+        <span class="challenge-card__num">02</span>
+        <h3>KUALITAS KONTEN</h3>
+        <p>Meningkatkan standar jurnalisme yang kredibel untuk menghadapi disinformasi dan hoaks.</p>
+      </div>
+      <div class="challenge-card reveal">
+        <span class="challenge-card__num">03</span>
+        <h3>KREATIVITAS LOKAL</h3>
+        <p>Menghasilkan konten orisinal yang memiliki kedekatan budaya dengan masyarakat Indonesia.</p>
+      </div>
+      <div class="challenge-card reveal">
+        <span class="challenge-card__num">04</span>
+        <h3>ADAPTASI</h3>
+        <p>Industri televisi harus terus menyesuaikan diri dengan perubahan kebiasaan masyarakat dalam mengonsumsi media.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PAGE 6 — REFLEKSI ============ -->
+<section class="page page-reflect" id="page-refleksi">
+  <div class="page-inner page-inner--center">
+    <p class="eyebrow reveal">SIARAN 06 / 06</p>
+    <h2 class="page-title reveal">DARI MASA LALU<br>MENUJU MASA DEPAN</h2>
+
+    <div class="reflect-row reveal">
+      <div class="reflect-tv reflect-tv--crt">
+        <div class="reflect-tv__screen">TV<br>TABUNG</div>
+      </div>
+      <p class="reflect-quote">
+        &ldquo;Teknologi berubah. Cara kita menonton berubah.
+        Tetapi cerita tetap menjadi bagian penting
+        dari perjalanan televisi Indonesia.&rdquo;
+      </p>
+      <div class="reflect-tv reflect-tv--smart">
+        <div class="reflect-tv__screen">SMART<br>TV</div>
+      </div>
+    </div>
+
+    <button class="cta-restart" id="restartBtn">[ KEMBALI KE AWAL ]</button>
+  </div>
+</section>
+
+<button class="back-to-top" id="backToTop" aria-label="Kembali ke atas">↑</button>
+
+<script>
+/* =========================================================
+   HARI TELEVISI NASIONAL — INTERAKSI
+   ========================================================= */
+(function () {
+  "use strict";
+
+  /* ---------- DATA LINIMASA (sesuai sumber PDF) ---------- */
+  const TIMELINE_DATA = [
+    {
+      year: "17 AGUSTUS 1962",
+      title: "Uji Coba Siaran Perdana",
+      body: "Uji coba siaran perdana TVRI dengan menyiarkan langsung Upacara Peringatan Hari Kemerdekaan RI ke-17 dari Istana Merdeka."
+    },
+    {
+      year: "24 AGUSTUS 1962",
+      title: "Siaran Resmi Pertama TVRI",
+      body: "Siaran resmi pertama TVRI menyiarkan upacara pembukaan Asian Games IV di Stadion Utama Gelora Bung Karno, Jakarta. Tanggal ini kemudian ditetapkan sebagai Hari Televisi Nasional."
+    },
+    {
+      year: "1962–1989",
+      title: "Era Monopoli TVRI",
+      body: "Era monopoli siaran TVRI sebagai stasiun televisi tunggal milik pemerintah yang berfokus pada pembangunan nasional dan edukasi publik."
+    },
+    {
+      year: "24 AGUSTUS 1989",
+      title: "Lahirnya RCTI",
+      body: "Lahirnya RCTI sebagai stasiun televisi swasta komersial pertama. Peristiwa ini menandai dimulainya era kompetisi industri penyiaran."
+    },
+    {
+      year: "ERA 1990-AN",
+      title: "Kelahiran TV Swasta Nasional",
+      body: "Muncul berbagai stasiun televisi swasta nasional seperti SCTV, TPI, ANTV, dan Indosiar."
+    },
+    {
+      year: "2022–SEKARANG",
+      title: "Analog Switch-Off",
+      body: "Peralihan dari sistem siaran analog menuju siaran televisi digital atau Analog Switch-Off (ASO)."
+    }
+  ];
+
+  /* ---------- ELEMEN ---------- */
+  const tvScreen = document.getElementById("tvScreen");
+  const tvStatic = document.getElementById("tvStatic");
+  const tvContent = document.getElementById("tvContent");
+  const powerBtn = document.getElementById("powerBtn");
+  const powerLed = document.getElementById("powerLed");
+  const startBtn = document.getElementById("startBtn");
+  const channelKnob = document.getElementById("channelKnob");
+  const volumeKnob = document.getElementById("volumeKnob");
+  const channelValue = document.getElementById("channelValue");
+  const volumeValue = document.getElementById("volumeValue");
+  const channelNav = document.getElementById("channelNav");
+  const burgerBtn = document.getElementById("burgerBtn");
+  const navList = document.getElementById("navList");
+  const backToTop = document.getElementById("backToTop");
+  const restartBtn = document.getElementById("restartBtn");
+
+  const timelineButtons = document.querySelectorAll(".timeline__point");
+  const modal = document.getElementById("timelineModal");
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalClose = document.getElementById("modalClose");
+  const modalYear = document.getElementById("modalYear");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalBody = document.getElementById("modalBody");
+
+  const signalStrip = document.getElementById("signalStrip");
+
+  let tvIsOn = false;
+  let channel = 1;
+  let volume = 5;
+
+  /* ---------- MENYALAKAN TELEVISI ---------- */
+  function playStaticBurst(durationMs, cb) {
+    tvStatic.style.transition = "none";
+    tvStatic.style.opacity = "0.9";
+    window.setTimeout(() => {
+      tvStatic.style.transition = "opacity .25s linear";
+      tvStatic.style.opacity = "0";
+      if (cb) window.setTimeout(cb, 260);
+    }, durationMs);
+  }
+
+  function powerOnSequence() {
+    if (tvIsOn) return;
+    tvIsOn = true;
+    powerLed.classList.add("is-lit");
+
+    // 1. static burst singkat
+    playStaticBurst(260, () => {
+      // 2. layar "menyala"
+      tvScreen.classList.add("is-powering-on");
+      tvScreen.classList.add("is-on");
+
+      window.setTimeout(() => {
+        tvScreen.classList.remove("is-powering-on");
+      }, 520);
+    });
+
+    startBtn.classList.add("is-hidden");
+    channelNav.classList.add("is-visible");
+
+    // 3. setelah jeda, animasi zoom/transisi ke halaman berikutnya
+    window.setTimeout(() => {
+      const target = document.getElementById("page-tentang");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    }, 1500);
+  }
+
+  function powerOffSequence() {
+    if (!tvIsOn) return;
+    tvIsOn = false;
+    powerLed.classList.remove("is-lit");
+    tvScreen.classList.add("is-powering-off");
+    playStaticBurst(160, null);
+    window.setTimeout(() => {
+      tvScreen.classList.remove("is-on");
+      tvScreen.classList.remove("is-powering-off");
+    }, 380);
+  }
+
+  powerBtn.addEventListener("click", () => {
+    if (tvIsOn) {
+      powerOffSequence();
+    } else {
+      powerOnSequence();
+    }
+  });
+
+  startBtn.addEventListener("click", powerOnSequence);
+
+  restartBtn.addEventListener("click", () => {
+    powerOffSequence();
+    const opener = document.getElementById("page-opener");
+    opener.scrollIntoView({ behavior: "smooth" });
+    startBtn.classList.remove("is-hidden");
+  });
+
+  /* ---------- KNOB CHANNEL & VOLUME ---------- */
+  channelKnob.addEventListener("click", () => {
+    channel = channel >= 13 ? 1 : channel + 1;
+    channelValue.textContent = channel;
+    channelKnob.style.transform = "rotate(" + channel * 27 + "deg)";
+    triggerChannelSwitchEffect();
+  });
+
+  volumeKnob.addEventListener("click", () => {
+    volume = volume >= 10 ? 0 : volume + 1;
+    volumeValue.textContent = volume;
+    volumeKnob.style.transform = "rotate(" + volume * 30 + "deg)";
+  });
+
+  function triggerChannelSwitchEffect() {
+    if (!tvIsOn) return;
+    playStaticBurst(140, null);
+    tvContent.classList.add("is-glitching");
+    window.setTimeout(() => tvContent.classList.remove("is-glitching"), 400);
+  }
+
+  /* ---------- NAVIGASI (hamburger mobile) ---------- */
+  burgerBtn.addEventListener("click", () => {
+    const isOpen = navList.classList.toggle("is-open");
+    burgerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  navList.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navList.classList.remove("is-open");
+      burgerBtn.setAttribute("aria-expanded", "false");
+    });
+  });
+
+  /* ---------- SCROLL REVEAL ---------- */
+  const revealItems = document.querySelectorAll(".reveal");
+  const revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-in");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.18 }
+  );
+  revealItems.forEach((el) => revealObserver.observe(el));
+
+  /* ---------- SIGNAL STRIP (NO SIGNAL -> ANALOG -> DIGITAL) ---------- */
+  if (signalStrip) {
+    const states = signalStrip.querySelectorAll(".signal-strip__state");
+    const signalObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            let i = 0;
+            states.forEach((s) => s.classList.remove("is-active"));
+            const step = () => {
+              states.forEach((s) => s.classList.remove("is-active"));
+              if (states[i]) states[i].classList.add("is-active");
+              i++;
+              if (i < states.length) window.setTimeout(step, 750);
+            };
+            step();
+            signalObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.5 }
+    );
+    signalObserver.observe(signalStrip);
+  }
+
+  /* ---------- TIMELINE MODAL ---------- */
+  function openModal(index) {
+    const data = TIMELINE_DATA[index];
+    if (!data) return;
+    modalYear.textContent = data.year;
+    modalTitle.textContent = data.title;
+    modalBody.textContent = data.body;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+  }
+  function closeModal() {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+  }
+  timelineButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = parseInt(btn.getAttribute("data-index"), 10);
+      openModal(idx);
+    });
+  });
+  modalClose.addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", closeModal);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  /* ---------- NAV AKTIF SAAT SCROLL & BACK TO TOP ---------- */
+  const sections = document.querySelectorAll(".page[id]");
+  const navLinks = document.querySelectorAll(".channel-nav__list a");
+
+  function onScroll() {
+    // tampilkan back-to-top setelah melewati halaman pembuka
+    const openerHeight = document.getElementById("page-opener").offsetHeight;
+    if (window.scrollY > openerHeight * 0.6) {
+      backToTop.classList.add("is-visible");
+      channelNav.classList.add("is-visible");
+    } else {
+      backToTop.classList.remove("is-visible");
+    }
+
+    let current = "";
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.4 && rect.bottom >= window.innerHeight * 0.4) {
+        current = sec.id;
+      }
+    });
+    navLinks.forEach((link) => {
+      link.style.color = link.getAttribute("href") === "#" + current ? "" : "";
+      link.classList.toggle("is-active", link.getAttribute("href") === "#" + current);
+    });
+  }
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  backToTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  /* ---------- FLICKER HALUS SAAT TV MENYALA (idle) ---------- */
+  const flickerEl = document.querySelector(".tv-screen__flicker");
+  window.setInterval(() => {
+    if (!tvIsOn || !flickerEl) return;
+    flickerEl.style.transition = "opacity .05s";
+    flickerEl.style.opacity = (Math.random() * 0.06).toFixed(3);
+    window.setTimeout(() => {
+      flickerEl.style.opacity = "0";
+    }, 60);
+  }, 2200);
+})();
+
+</script>
+</body>
+</html>
